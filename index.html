@@ -1,0 +1,1465 @@
+
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#070912">
+  <meta name="description" content="2027 оны Шинэ жилийн баярын интерактив 360° VR урилга.">
+  <meta property="og:title" content="Шинэ жилийн баярын урилга — 2027">
+  <meta property="og:description" content="2026 оны 12-р сарын 30-ны 18:00 цагт Mazzy Lounge-д уулзацгаая.">
+  <title>Шинэ жилийн баярын урилга — 2027</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+  <style>
+    :root {
+      --bg: #070912;
+      --panel: rgba(12, 16, 31, .78);
+      --gold: #f4c66a;
+      --gold2: #ffe7a8;
+      --muted: #b8bdca;
+      --line: rgba(244,198,106,.24);
+      --white: #fffaf0;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      width: 100%;
+      min-height: 100%;
+      background: var(--bg);
+      color: var(--white);
+      font-family: "DM Sans", sans-serif;
+    }
+
+    body { overflow: hidden; }
+    button, input, textarea { font: inherit; }
+    button { cursor: pointer; }
+
+    #scene {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      background: radial-gradient(ellipse at 50% 45%,#172039 0%,#090d1b 52%,#050711 100%);
+      touch-action: none;
+    }
+
+    #scene canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    .vignette {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      background: radial-gradient(ellipse at center,transparent 35%,rgba(0,0,0,.48) 100%);
+    }
+
+    .topbar {
+      position: fixed;
+      z-index: 5;
+      top: 0;
+      left: 0;
+      right: 0;
+      padding: max(14px,env(safe-area-inset-top)) 18px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      pointer-events: none;
+    }
+
+    .topbar > * { pointer-events: auto; }
+
+    .brand, .pill, .icon-btn {
+      border: 1px solid var(--line);
+      background: rgba(9,13,26,.64);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+    }
+
+    .brand {
+      padding: 9px 14px;
+      border-radius: 999px;
+      color: var(--gold2);
+      font-size: 11px;
+      letter-spacing: .16em;
+      text-transform: uppercase;
+    }
+
+    .actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .pill {
+      border-radius: 999px;
+      padding: 9px 13px;
+      color: #f8e9c9;
+      font-size: 12px;
+      transition: .2s;
+    }
+
+    .pill:hover, .icon-btn:hover {
+      background: rgba(244,198,106,.16);
+      border-color: rgba(244,198,106,.55);
+    }
+
+    .main {
+      position: fixed;
+      inset: 0;
+      z-index: 3;
+      display: grid;
+      place-items: center;
+      padding: 82px 16px 22px;
+      pointer-events: none;
+    }
+
+    .invite {
+      width: min(100%,500px);
+      max-height: calc(100dvh - 110px);
+      overflow: auto;
+      pointer-events: auto;
+      position: relative;
+      padding: clamp(22px,4vw,36px);
+      text-align: center;
+      border: 1px solid rgba(255,222,157,.3);
+      border-radius: 28px;
+      background: linear-gradient(145deg,rgba(19,24,43,.88),rgba(8,12,26,.82));
+      box-shadow: 0 25px 90px rgba(0,0,0,.48),inset 0 1px 0 rgba(255,255,255,.1);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      animation: appear .9s cubic-bezier(.2,.8,.2,1) both;
+    }
+
+    @keyframes appear {
+      from { opacity: 0; transform: translateY(22px) scale(.97); }
+      to { opacity: 1; transform: none; }
+    }
+
+    .invite:before {
+      content: "";
+      position: absolute;
+      inset: 8px;
+      border: 1px solid rgba(244,198,106,.11);
+      border-radius: 21px;
+      pointer-events: none;
+    }
+
+    .eyebrow {
+      color: var(--gold);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: .28em;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      margin: 13px 0 12px;
+      font: 700 clamp(30px,7vw,48px)/1.12 "Playfair Display",serif;
+      letter-spacing: -.035em;
+      background: linear-gradient(120deg,#fff4d6,#e8b84f 48%,#fff0c6);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .intro {
+      color: #d2d5df;
+      font-size: 14px;
+      line-height: 1.8;
+      max-width: 390px;
+      margin: 0 auto 20px;
+    }
+
+    .ornament {
+      width: 74px;
+      height: 1px;
+      margin: 18px auto;
+      background: linear-gradient(90deg,transparent,var(--gold),transparent);
+    }
+
+    .countdown {
+      display: grid;
+      grid-template-columns: repeat(4,1fr);
+      gap: 8px;
+      margin: 18px 0 20px;
+    }
+
+    .timebox {
+      padding: 11px 4px 9px;
+      border-radius: 13px;
+      background: rgba(255,255,255,.045);
+      border: 1px solid rgba(244,198,106,.16);
+    }
+
+    .timebox strong {
+      display: block;
+      font: 600 clamp(21px,5vw,29px)/1.1 "Playfair Display",serif;
+      color: var(--gold2);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .timebox span {
+      display: block;
+      margin-top: 5px;
+      color: #aeb5c5;
+      font-size: 9px;
+      letter-spacing: .13em;
+      text-transform: uppercase;
+    }
+
+    .details {
+      text-align: left;
+      padding: 15px 16px;
+      border: 1px solid rgba(244,198,106,.17);
+      border-radius: 17px;
+      background: rgba(2,5,14,.35);
+    }
+
+    .detail {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      padding: 7px 0;
+    }
+
+    .detail + .detail {
+      border-top: 1px solid rgba(255,255,255,.08);
+    }
+
+    .detail-icon {
+      width: 34px;
+      height: 34px;
+      flex: 0 0 34px;
+      display: grid;
+      place-items: center;
+      border-radius: 11px;
+      color: var(--gold);
+      background: rgba(244,198,106,.1);
+    }
+
+    .detail small {
+      display: block;
+      color: #aeb5c5;
+      font-size: 10px;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      margin-bottom: 3px;
+    }
+
+    .detail strong {
+      font-size: 13px;
+      font-weight: 600;
+      color: #fff9eb;
+    }
+
+    .buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 9px;
+      justify-content: center;
+      margin-top: 18px;
+    }
+
+    .btn {
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 11px 17px;
+      color: #f8e9c9;
+      background: rgba(255,255,255,.055);
+      font-size: 12px;
+      font-weight: 600;
+      transition: transform .2s,background .2s;
+    }
+
+    .btn:hover {
+      transform: translateY(-2px);
+      background: rgba(244,198,106,.13);
+    }
+
+    .btn.primary {
+      color: #201607;
+      border-color: transparent;
+      background: linear-gradient(120deg,#dca843,#ffe3a0,#d69b35);
+      box-shadow: 0 8px 25px rgba(214,155,53,.2);
+    }
+
+    .footnote {
+      color: #858da0;
+      font-size: 10px;
+      margin-top: 17px;
+    }
+
+    .bottom-hint {
+      position: fixed;
+      z-index: 4;
+      bottom: max(14px,env(safe-area-inset-bottom));
+      left: 50%;
+      transform: translateX(-50%);
+      white-space: nowrap;
+      padding: 8px 13px;
+      border: 1px solid rgba(244,198,106,.17);
+      border-radius: 999px;
+      background: rgba(7,10,20,.58);
+      color: #d8c69f;
+      font-size: 10px;
+      backdrop-filter: blur(10px);
+      pointer-events: none;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 10;
+      display: none;
+      place-items: center;
+      padding: 18px;
+      background: rgba(0,0,0,.68);
+      backdrop-filter: blur(8px);
+    }
+
+    .modal-backdrop.open { display: grid; }
+
+    .modal {
+      width: min(100%,430px);
+      max-height: 90dvh;
+      overflow: auto;
+      padding: 24px;
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      background: linear-gradient(145deg,#171d31,#090e1d);
+      box-shadow: 0 24px 80px rgba(0,0,0,.55);
+    }
+
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 15px;
+    }
+
+    .modal h2 {
+      margin: 0;
+      font: 700 25px "Playfair Display",serif;
+      color: var(--gold2);
+    }
+
+    .close {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1px solid var(--line);
+      color: #f8e9c9;
+      background: rgba(255,255,255,.05);
+    }
+
+    .modal p {
+      color: #bdc4d2;
+      font-size: 13px;
+      line-height: 1.65;
+    }
+
+    .field {
+      margin: 13px 0;
+      text-align: left;
+    }
+
+    .field label {
+      display: block;
+      color: #e9d7b2;
+      font-size: 11px;
+      margin-bottom: 7px;
+    }
+
+    .field input, .field textarea {
+      width: 100%;
+      border: 1px solid rgba(244,198,106,.22);
+      border-radius: 11px;
+      padding: 12px 13px;
+      color: #fff;
+      outline: none;
+      background: rgba(0,0,0,.22);
+    }
+
+    .field input:focus, .field textarea:focus {
+      border-color: var(--gold);
+    }
+
+    .choice {
+      display: flex;
+      gap: 9px;
+      flex-wrap: wrap;
+    }
+
+    .choice label {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      padding: 10px 12px;
+      border: 1px solid rgba(244,198,106,.2);
+      border-radius: 11px;
+      background: rgba(255,255,255,.035);
+      color: #e8e3d8;
+      font-size: 12px;
+    }
+
+    .choice input { accent-color: #e5b653; }
+
+    .form-note {
+      color: #9ba5b8;
+      font-size: 10px;
+      line-height: 1.5;
+      margin-top: 12px;
+    }
+
+    .toast {
+      position: fixed;
+      z-index: 20;
+      left: 50%;
+      bottom: 70px;
+      transform: translate(-50%,15px);
+      opacity: 0;
+      pointer-events: none;
+      padding: 11px 16px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: rgba(10,15,29,.92);
+      color: #ffe7ae;
+      font-size: 12px;
+      transition: .25s;
+      text-align: center;
+      max-width: 90vw;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translate(-50%,0);
+    }
+
+    .hidden-card .main {
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .3s;
+    }
+
+    .hidden-card .bottom-hint { opacity: .75; }
+
+    @media (max-width:560px) {
+      .topbar {
+        padding-left: 11px;
+        padding-right: 11px;
+        align-items: flex-start;
+      }
+
+      .brand { font-size: 9px; padding: 9px 10px; }
+      .actions { gap: 6px; max-width: 65%; }
+      .pill { padding: 8px 10px; font-size: 10px; }
+      .main { padding: 76px 11px 48px; }
+
+      .invite {
+        padding: 23px 18px;
+        border-radius: 23px;
+        max-height: calc(100dvh - 128px);
+      }
+
+      .intro { font-size: 12px; margin-bottom: 14px; }
+      .countdown { gap: 5px; margin: 14px 0; }
+      .timebox { padding: 9px 2px 7px; }
+      .details { padding: 11px 12px; }
+      .detail strong { font-size: 12px; }
+      .bottom-hint { font-size: 9px; bottom: 10px; }
+    }
+
+    @media (prefers-reduced-motion:reduce) {
+      *,*:before,*:after {
+        animation-duration: .01ms !important;
+        transition-duration: .01ms !important;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div id="scene" aria-label="360 градусын шинэ жилийн 3D орчин"></div>
+  <div class="vignette"></div>
+
+  <header class="topbar">
+    <div class="brand">✦ New Year Celebration</div>
+    <div class="actions">
+      <button class="pill" id="viewBtn" type="button">◉ Орчин харах</button>
+      <button class="pill" id="musicBtn" type="button">♫ Хөгжим асаах</button>
+      <button class="pill" id="fireworkBtn" type="button">✧ Салют</button>
+    </div>
+  </header>
+
+  <main class="main">
+    <section class="invite" id="inviteCard">
+      <div class="eyebrow">✦ You are invited ✦</div>
+
+      <h1>Шинэ Жилийн<br>Баярын Урилга</h1>
+
+      <p class="intro">
+        Улиран одож буй хуучин оноо амжилт бүтээлээр үдэж,
+        угтан ирж буй шинэ оноо баяр хөөр, аз жаргалаар
+        дүүрэн хамтдаа угтахыг урьж байна.
+      </p>
+
+      <div class="ornament"></div>
+      <div class="eyebrow">2027 • COUNTDOWN</div>
+
+      <div class="countdown" aria-label="Арга хэмжээ эхлэх хүртэлх хугацаа">
+        <div class="timebox"><strong id="days">00</strong><span>Өдөр</span></div>
+        <div class="timebox"><strong id="hours">00</strong><span>Цаг</span></div>
+        <div class="timebox"><strong id="minutes">00</strong><span>Минут</span></div>
+        <div class="timebox"><strong id="seconds">00</strong><span>Секунд</span></div>
+      </div>
+
+      <div class="details">
+        <div class="detail">
+          <div class="detail-icon">▦</div>
+          <div>
+            <small>Хэзээ</small>
+            <strong>2026 оны 12-р сарын 30 • 18:00 цагт</strong>
+          </div>
+        </div>
+
+        <div class="detail">
+          <div class="detail-icon">⌖</div>
+          <div>
+            <small>Хаана</small>
+            <strong>Mazzy Lounge</strong>
+          </div>
+        </div>
+
+        <div class="detail">
+          <div class="detail-icon">✧</div>
+          <div>
+            <small>Хувцаслалт</small>
+            <strong>Дуртай хувцсаа өмсөөрэй</strong>
+          </div>
+        </div>
+      </div>
+
+      <div class="buttons">
+        <button class="btn primary" id="rsvpBtn" type="button">
+          Оролцохоо мэдэгдэх
+        </button>
+        <button class="btn" id="mapBtn" type="button">
+          Газрын зураг
+        </button>
+      </div>
+
+      <div class="footnote">
+        Таныг хүрэлцэн ирэхийг хүндэтгэлтэйгээр урьж байна.
+      </div>
+    </section>
+  </main>
+
+  <div class="bottom-hint" id="hint">
+    360° орчныг харахын тулд дэлгэцийг чирнэ үү
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <div class="modal-backdrop" id="rsvpModal" role="dialog"
+       aria-modal="true" aria-labelledby="rsvpTitle">
+    <div class="modal">
+      <div class="modal-head">
+        <h2 id="rsvpTitle">Оролцох бүртгэл</h2>
+        <button class="close" data-close="rsvpModal" aria-label="Хаах">×</button>
+      </div>
+
+      <p>Арга хэмжээнд оролцох эсэхээ мэдэгдэнэ үү.</p>
+
+      <form id="rsvpForm">
+        <div class="field">
+          <label for="guestName">Таны нэр *</label>
+          <input id="guestName" name="name" required maxlength="80"
+                 placeholder="Нэрээ оруулна уу">
+        </div>
+
+        <div class="field">
+          <label for="guestPhone">Утас (заавал биш)</label>
+          <input id="guestPhone" name="phone" type="tel" maxlength="30"
+                 placeholder="Утасны дугаар">
+        </div>
+
+        <div class="field">
+          <label>Оролцох эсэх *</label>
+          <div class="choice">
+            <label>
+              <input type="radio" name="attendance" value="Оролцоно" required>
+              Оролцоно
+            </label>
+            <label>
+              <input type="radio" name="attendance" value="Оролцохгүй">
+              Оролцохгүй
+            </label>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="guestNote">Нэмэлт мэдээлэл</label>
+          <textarea id="guestNote" name="note" rows="2" maxlength="300"
+                    placeholder="Нэмэлт хүсэлт..."></textarea>
+        </div>
+
+        <button class="btn primary" type="submit" style="width:100%">
+          Бүртгэл илгээх
+        </button>
+
+        <div class="form-note">
+          Энэ хувилбар бүртгэлийг зөвхөн таны ашиглаж буй төхөөрөмжийн
+          browser-д хадгална. Зохион байгуулагчид автоматаар илгээгдэхгүй.
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+  (() => {
+    "use strict";
+
+    const EVENT_DATE = new Date(2026, 11, 30, 18, 0, 0);
+    const MAP_QUERY = "Mazzy Lounge Ulaanbaatar Mongolia";
+    const RSVP_STORAGE_KEY = "newYear2027_rsvp";
+    const $ = (id) => document.getElementById(id);
+
+    let toastTimer;
+
+    function toast(message) {
+      const el = $("toast");
+      el.textContent = message;
+      el.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove("show"), 2800);
+    }
+
+    function openModal(id) {
+      $(id).classList.add("open");
+    }
+
+    function closeModal(id) {
+      $(id).classList.remove("open");
+    }
+
+    document.querySelectorAll("[data-close]").forEach(btn => {
+      btn.addEventListener("click", () => closeModal(btn.dataset.close));
+    });
+
+    document.querySelectorAll(".modal-backdrop").forEach(backdrop => {
+      backdrop.addEventListener("click", e => {
+        if (e.target === backdrop) closeModal(backdrop.id);
+      });
+    });
+
+    document.addEventListener("keydown", e => {
+      if (e.key === "Escape") {
+        document.querySelectorAll(".modal-backdrop.open")
+          .forEach(m => closeModal(m.id));
+      }
+    });
+
+    // Countdown
+    function updateCountdown() {
+      let diff = EVENT_DATE.getTime() - Date.now();
+
+      if (diff <= 0) {
+        $("days").textContent =
+        $("hours").textContent =
+        $("minutes").textContent =
+        $("seconds").textContent = "00";
+
+        $("hint").textContent = "Шинэ жилийн баярын мэнд хүргэе!";
+        return;
+      }
+
+      const days = Math.floor(diff / 86400000);
+      diff %= 86400000;
+
+      const hours = Math.floor(diff / 3600000);
+      diff %= 3600000;
+
+      const minutes = Math.floor(diff / 60000);
+      diff %= 60000;
+
+      const seconds = Math.floor(diff / 1000);
+
+      $("days").textContent = String(days).padStart(2,"0");
+      $("hours").textContent = String(hours).padStart(2,"0");
+      $("minutes").textContent = String(minutes).padStart(2,"0");
+      $("seconds").textContent = String(seconds).padStart(2,"0");
+    }
+
+    updateCountdown();
+    setInterval(updateCountdown, 1000);
+
+    // RSVP: local browser storage only
+    $("rsvpBtn").addEventListener("click", () => openModal("rsvpModal"));
+
+    $("rsvpForm").addEventListener("submit", e => {
+      e.preventDefault();
+
+      const data = Object.fromEntries(
+        new FormData(e.currentTarget).entries()
+      );
+
+      data.createdAt = new Date().toISOString();
+
+      try {
+        const all = JSON.parse(
+          localStorage.getItem(RSVP_STORAGE_KEY) || "[]"
+        );
+
+        all.push(data);
+
+        localStorage.setItem(
+          RSVP_STORAGE_KEY,
+          JSON.stringify(all)
+        );
+
+        e.currentTarget.reset();
+        closeModal("rsvpModal");
+        toast("Бүртгэл энэ төхөөрөмжид хадгалагдлаа.");
+      } catch (err) {
+        toast("Бүртгэл хадгалахад алдаа гарлаа. Browser-ийн storage тохиргоог шалгана уу.");
+      }
+    });
+
+    // Map
+    $("mapBtn").addEventListener("click", () => {
+      const url =
+        "https://www.google.com/maps/search/?api=1&query=" +
+        encodeURIComponent(MAP_QUERY);
+
+      window.open(url, "_blank", "noopener,noreferrer");
+    });
+
+    // Original festive New Year instrumental
+    let audioCtx = null;
+    let masterGain = null;
+    let musicOn = false;
+    let musicTimer = null;
+    let musicStep = 0;
+
+    const holidayMelody = [
+      659.25, 783.99, 880.00, 783.99,
+      659.25, 587.33, 523.25, 587.33,
+      659.25, 783.99, 987.77, 880.00,
+      783.99, 659.25, 587.33, 523.25,
+      587.33, 659.25, 783.99, 659.25,
+      587.33, 523.25, 493.88, 523.25,
+      587.33, 659.25, 783.99, 880.00,
+      783.99, 659.25, 587.33, 523.25
+    ];
+
+    const holidayChords = [
+      [261.63, 329.63, 392.00],
+      [220.00, 261.63, 329.63],
+      [174.61, 220.00, 261.63],
+      [196.00, 246.94, 293.66]
+    ];
+
+    function festiveNote(freq, when, duration, volume, wave="sine") {
+      const osc = audioCtx.createOscillator();
+      const env = audioCtx.createGain();
+      const tone = audioCtx.createBiquadFilter();
+
+      osc.type = wave;
+      osc.frequency.setValueAtTime(freq, when);
+
+      tone.type = "lowpass";
+      tone.frequency.setValueAtTime(
+        wave === "triangle" ? 2400 : 4200,
+        when
+      );
+
+      env.gain.setValueAtTime(0.0001, when);
+      env.gain.exponentialRampToValueAtTime(
+        Math.max(volume, 0.0002),
+        when + 0.018
+      );
+      env.gain.exponentialRampToValueAtTime(
+        0.0001,
+        when + duration
+      );
+
+      osc.connect(tone);
+      tone.connect(env);
+      env.connect(masterGain);
+
+      osc.start(when);
+      osc.stop(when + duration + 0.04);
+    }
+
+    function scheduleHolidayMusic() {
+      if (!musicOn || !audioCtx) return;
+
+      const now = audioCtx.currentTime + 0.035;
+      const step = musicStep % 32;
+
+      // Bright, bell-like lead melody
+      festiveNote(holidayMelody[step], now, 0.24, 0.105, "sine");
+      festiveNote(holidayMelody[step] * 2, now, 0.13, 0.018, "sine");
+
+      // Gentle chord and bass pulse
+      if (step % 8 === 0) {
+        const chord =
+          holidayChords[Math.floor(musicStep / 8) % holidayChords.length];
+
+        chord.forEach((f, i) => {
+          festiveNote(f, now, 1.05, 0.026, "triangle");
+        });
+
+        festiveNote(chord[0] / 2, now, 0.72, 0.045, "sine");
+      }
+
+      // Soft sleigh-bell sparkle
+      if (step % 2 === 1) {
+        festiveNote(1567.98, now, 0.075, 0.012, "sine");
+      }
+
+      musicStep++;
+    }
+
+    function startMusic() {
+      const AudioContext =
+        window.AudioContext || window.webkitAudioContext;
+
+      if (!AudioContext) {
+        toast("Энэ browser аудио дэмжихгүй байна.");
+        return;
+      }
+
+      audioCtx = audioCtx || new AudioContext();
+      audioCtx.resume();
+
+      masterGain = audioCtx.createGain();
+      masterGain.gain.setValueAtTime(0.0001, audioCtx.currentTime);
+      masterGain.connect(audioCtx.destination);
+      masterGain.gain.setTargetAtTime(
+        0.72,
+        audioCtx.currentTime,
+        0.7
+      );
+
+      musicOn = true;
+      musicStep = 0;
+
+      scheduleHolidayMusic();
+      musicTimer = setInterval(scheduleHolidayMusic, 300);
+
+      $("musicBtn").textContent = "♫ Хөгжим унтраах";
+    }
+
+    function stopMusic() {
+      musicOn = false;
+
+      if (musicTimer) {
+        clearInterval(musicTimer);
+        musicTimer = null;
+      }
+
+      if (audioCtx && masterGain) {
+        masterGain.gain.setTargetAtTime(
+          0.0001,
+          audioCtx.currentTime,
+          0.18
+        );
+      }
+
+      $("musicBtn").textContent = "♫ Хөгжим асаах";
+    }
+
+    $("musicBtn").addEventListener("click", () => {
+      if (musicOn) stopMusic();
+      else startMusic();
+    });
+
+    // Invitation card visibility
+    let cardVisible = true;
+
+    $("viewBtn").addEventListener("click", () => {
+      cardVisible = !cardVisible;
+
+      document.body.classList.toggle(
+        "hidden-card",
+        !cardVisible
+      );
+
+      $("viewBtn").textContent =
+        cardVisible ? "◉ Орчин харах" : "▣ Урилга харах";
+
+      $("hint").textContent = cardVisible
+        ? "360° орчныг харахын тулд дэлгэцийг чирнэ үү"
+        : "Дэлгэцийг чирж 360° орчныг сонирхоно уу";
+    });
+
+    // Three.js premium ballroom
+    let scene, camera, renderer, clock;
+    let treeGroup, snow, star;
+    let fireworks = [];
+
+    let yaw = 0;
+    let pitch = 0.02;
+    let targetYaw = 0;
+    let targetPitch = 0.02;
+
+    let dragging = false;
+    let lastX = 0;
+    let lastY = 0;
+
+    const sceneHost = $("scene");
+
+    function addBallroom() {
+      const floor = new THREE.Mesh(
+        new THREE.CircleGeometry(42, 96),
+        new THREE.MeshStandardMaterial({
+          color: 0x111625,
+          metalness: .82,
+          roughness: .22
+        })
+      );
+
+      floor.rotation.x = -Math.PI / 2;
+      floor.position.y = -.02;
+      scene.add(floor);
+
+      [4,7,11,17,24].forEach((r,i) => {
+        const ring = new THREE.Mesh(
+          new THREE.RingGeometry(r-.025,r+.025,96),
+          new THREE.MeshBasicMaterial({
+            color: 0xe9b957,
+            transparent: true,
+            opacity: .25-i*.035,
+            side: THREE.DoubleSide
+          })
+        );
+
+        ring.rotation.x = -Math.PI / 2;
+        ring.position.y = .015+i*.001;
+        scene.add(ring);
+      });
+
+      const pillarMat = new THREE.MeshStandardMaterial({
+        color: 0x25283a,
+        metalness: .72,
+        roughness: .28
+      });
+
+      const goldMat = new THREE.MeshStandardMaterial({
+        color: 0xd9a844,
+        metalness: .9,
+        roughness: .18,
+        emissive: 0x6d3d08,
+        emissiveIntensity: .22
+      });
+
+      for(let i=0;i<16;i++) {
+        const a = i/16*Math.PI*2;
+        const radius = 20;
+        const x = Math.cos(a)*radius;
+        const z = Math.sin(a)*radius;
+
+        const group = new THREE.Group();
+        group.position.set(x,0,z);
+
+        const shaft = new THREE.Mesh(
+          new THREE.CylinderGeometry(.38,.48,13,20),
+          pillarMat
+        );
+
+        shaft.position.y = 6.5;
+        group.add(shaft);
+
+        [1.2,6.4,11.8].forEach(y => {
+          const band = new THREE.Mesh(
+            new THREE.CylinderGeometry(.52,.52,.18,20),
+            goldMat
+          );
+
+          band.position.y = y;
+          group.add(band);
+        });
+
+        const lamp = new THREE.Mesh(
+          new THREE.SphereGeometry(.22,12,12),
+          new THREE.MeshBasicMaterial({color:0xffe5a0})
+        );
+
+        lamp.position.y = 12.1;
+        group.add(lamp);
+        scene.add(group);
+      }
+
+      // Hanging chandeliers
+      for(let i=0;i<7;i++) {
+        const a = i/7*Math.PI*2;
+        const r = 11;
+
+        const g = new THREE.Group();
+        g.position.set(Math.cos(a)*r,10.5,Math.sin(a)*r);
+
+        const stem = new THREE.Mesh(
+          new THREE.CylinderGeometry(.035,.035,1.5,8),
+          goldMat
+        );
+
+        g.add(stem);
+
+        const hoop = new THREE.Mesh(
+          new THREE.TorusGeometry(.8,.045,8,32),
+          goldMat
+        );
+
+        hoop.position.y = -.8;
+        g.add(hoop);
+
+        for(let j=0;j<8;j++) {
+          const t = j/8*Math.PI*2;
+
+          const bulb = new THREE.Mesh(
+            new THREE.SphereGeometry(.09,10,10),
+            new THREE.MeshBasicMaterial({color:0xffe7aa})
+          );
+
+          bulb.position.set(
+            Math.cos(t)*.8,
+            -.95,
+            Math.sin(t)*.8
+          );
+
+          g.add(bulb);
+        }
+
+        scene.add(g);
+      }
+    }
+
+    function addTree() {
+      treeGroup = new THREE.Group();
+      treeGroup.position.set(0,0,-2);
+
+      const trunk = new THREE.Mesh(
+        new THREE.CylinderGeometry(.35,.48,1.5,16),
+        new THREE.MeshStandardMaterial({
+          color: 0x563526,
+          roughness: .85
+        })
+      );
+
+      trunk.position.y = .75;
+      treeGroup.add(trunk);
+
+      const green = new THREE.MeshStandardMaterial({
+        color: 0x07513d,
+        roughness: .55,
+        metalness: .08
+      });
+
+      for(let i=0;i<6;i++) {
+        const radius = 2.7*(1-i*.115);
+        const height = 2.35-i*.12;
+
+        const cone = new THREE.Mesh(
+          new THREE.ConeGeometry(radius,height,32),
+          green
+        );
+
+        cone.position.y = 1.8+i*1.08;
+        treeGroup.add(cone);
+      }
+
+      const colors = [
+        0xf6c85f,
+        0xc83e50,
+        0x8ec9d7,
+        0xf8e8c1
+      ];
+
+      for(let i=0;i<150;i++) {
+        const y = 1.7+Math.random()*6.1;
+        const radius = (2.75*(1-(y-1.7)/8.3))*.9;
+        const a = Math.random()*Math.PI*2;
+
+        const mat = new THREE.MeshStandardMaterial({
+          color: colors[i%colors.length],
+          emissive: colors[i%colors.length],
+          emissiveIntensity: .38,
+          metalness: .72,
+          roughness: .18
+        });
+
+        const ball = new THREE.Mesh(
+          new THREE.SphereGeometry(.07+Math.random()*.07,10,10),
+          mat
+        );
+
+        ball.position.set(
+          Math.cos(a)*radius,
+          y,
+          Math.sin(a)*radius
+        );
+
+        treeGroup.add(ball);
+      }
+
+      const lights = new THREE.Points(
+        new THREE.BufferGeometry(),
+        new THREE.PointsMaterial({
+          color: 0xffe7a0,
+          size: .09,
+          transparent: true,
+          opacity: .95
+        })
+      );
+
+      const positions = [];
+
+      for(let i=0;i<280;i++) {
+        const y = 1.6+Math.random()*6.3;
+        const radius = 2.8*(1-(y-1.6)/8.5);
+        const a = Math.random()*Math.PI*2;
+
+        positions.push(
+          Math.cos(a)*radius,
+          y,
+          Math.sin(a)*radius
+        );
+      }
+
+      lights.geometry.setAttribute(
+        "position",
+        new THREE.Float32BufferAttribute(positions,3)
+      );
+
+      treeGroup.add(lights);
+
+      star = new THREE.Mesh(
+        new THREE.OctahedronGeometry(.48,0),
+        new THREE.MeshBasicMaterial({color:0xffe7a0})
+      );
+
+      star.position.y = 8.25;
+      treeGroup.add(star);
+
+      const glow = new THREE.PointLight(0xffc95b,2.5,12);
+      glow.position.y = 8.2;
+      treeGroup.add(glow);
+
+      scene.add(treeGroup);
+    }
+
+    function addSnow() {
+      const count = 1100;
+      const positions = new Float32Array(count*3);
+
+      for(let i=0;i<count;i++) {
+        positions[i*3] = (Math.random()-.5)*48;
+        positions[i*3+1] = Math.random()*23;
+        positions[i*3+2] = (Math.random()-.5)*48;
+      }
+
+      const geo = new THREE.BufferGeometry();
+
+      geo.setAttribute(
+        "position",
+        new THREE.BufferAttribute(positions,3)
+      );
+
+      snow = new THREE.Points(
+        geo,
+        new THREE.PointsMaterial({
+          color: 0xffffff,
+          size: .105,
+          transparent: true,
+          opacity: .78
+        })
+      );
+
+      scene.add(snow);
+    }
+
+    function burst(x,y,z) {
+      if(!scene || fireworks.length>8) return;
+
+      const count = 115;
+      const positions = new Float32Array(count*3);
+      const velocities = [];
+
+      for(let i=0;i<count;i++) {
+        positions[i*3] = x;
+        positions[i*3+1] = y;
+        positions[i*3+2] = z;
+
+        const theta = Math.random()*Math.PI*2;
+        const phi = Math.acos(2*Math.random()-1);
+        const speed = 1.8+Math.random()*3.5;
+
+        velocities.push(
+          new THREE.Vector3(
+            Math.sin(phi)*Math.cos(theta)*speed,
+            Math.cos(phi)*speed,
+            Math.sin(phi)*Math.sin(theta)*speed
+          )
+        );
+      }
+
+      const geo = new THREE.BufferGeometry();
+
+      geo.setAttribute(
+        "position",
+        new THREE.BufferAttribute(positions,3)
+      );
+
+      const palette = [
+        0xffd166,
+        0xfff0bf,
+        0x8dd7ed,
+        0xf28c9d,
+        0xc5a3ff
+      ];
+
+      const mat = new THREE.PointsMaterial({
+        color: palette[Math.floor(Math.random()*palette.length)],
+        size: .17,
+        transparent: true,
+        opacity: 1
+      });
+
+      const points = new THREE.Points(geo,mat);
+      scene.add(points);
+
+      fireworks.push({
+        points,
+        velocities,
+        life: 1.7
+      });
+    }
+
+    function randomBurst() {
+      burst(
+        (Math.random()-.5)*18,
+        7+Math.random()*7,
+        -8-Math.random()*12
+      );
+    }
+
+    function initScene() {
+      if(!window.THREE) {
+        sceneHost.innerHTML =
+          '<div style="padding:30vh 20px;text-align:center;color:#f4c66a">3D орчин ачаалсангүй. Интернэт холболтоо шалгаад хуудсыг дахин нээнэ үү.</div>';
+        return;
+      }
+
+      scene = new THREE.Scene();
+      scene.background = new THREE.Color(0x080c19);
+      scene.fog = new THREE.FogExp2(0x080c19,.018);
+
+      camera = new THREE.PerspectiveCamera(
+        62,
+        innerWidth/innerHeight,
+        .1,
+        120
+      );
+
+      camera.position.set(0,3.1,12);
+
+      renderer = new THREE.WebGLRenderer({
+        antialias: true,
+        alpha: false,
+        powerPreference: "high-performance"
+      });
+
+      renderer.setPixelRatio(
+        Math.min(devicePixelRatio||1,1.7)
+      );
+
+      renderer.setSize(innerWidth,innerHeight);
+      renderer.outputEncoding = THREE.sRGBEncoding;
+
+      sceneHost.appendChild(renderer.domElement);
+
+      scene.add(new THREE.AmbientLight(0x8793b8,1.15));
+
+      const key = new THREE.PointLight(0xffc45e,2.4,45);
+      key.position.set(0,9,3);
+      scene.add(key);
+
+      const cool = new THREE.PointLight(0x5c9acb,1.7,50);
+      cool.position.set(-13,8,-10);
+      scene.add(cool);
+
+      const warm = new THREE.PointLight(0xffd28a,1.5,45);
+      warm.position.set(12,7,-9);
+      scene.add(warm);
+
+      addBallroom();
+      addTree();
+      addSnow();
+
+      clock = new THREE.Clock();
+      animate();
+
+      setTimeout(randomBurst,900);
+      setTimeout(randomBurst,1900);
+
+      setInterval(() => {
+        if(document.visibilityState === "visible") {
+          randomBurst();
+        }
+      },6500);
+    }
+
+    function animate() {
+      requestAnimationFrame(animate);
+
+      const dt = Math.min(clock.getDelta(),.04);
+      const elapsed = clock.elapsedTime;
+
+      yaw += (targetYaw-yaw)*.075;
+      pitch += (targetPitch-pitch)*.075;
+
+      const d = 10;
+
+      camera.lookAt(
+        camera.position.x-Math.sin(yaw)*Math.cos(pitch)*d,
+        camera.position.y+Math.sin(pitch)*d,
+        camera.position.z-Math.cos(yaw)*Math.cos(pitch)*d
+      );
+
+      if(treeGroup) {
+        treeGroup.rotation.y = Math.sin(elapsed*.12)*.08;
+      }
+
+      if(star) {
+        star.rotation.y = elapsed*.7;
+        const s = 1+Math.sin(elapsed*3)*.08;
+        star.scale.setScalar(s);
+      }
+
+      if(snow) {
+        const p = snow.geometry.attributes.position.array;
+
+        for(let i=1;i<p.length;i+=3) {
+          p[i] -= dt*1.05;
+          if(p[i]<0) p[i] = 23;
+        }
+
+        snow.geometry.attributes.position.needsUpdate = true;
+        snow.rotation.y = elapsed*.012;
+      }
+
+      for(let i=fireworks.length-1;i>=0;i--) {
+        const f = fireworks[i];
+        f.life -= dt;
+
+        if(f.life<=0) {
+          scene.remove(f.points);
+          f.points.geometry.dispose();
+          f.points.material.dispose();
+          fireworks.splice(i,1);
+          continue;
+        }
+
+        const p = f.points.geometry.attributes.position.array;
+
+        for(let j=0;j<f.velocities.length;j++) {
+          const v = f.velocities[j];
+          v.y -= dt*2.2;
+
+          p[j*3] += v.x*dt;
+          p[j*3+1] += v.y*dt;
+          p[j*3+2] += v.z*dt;
+        }
+
+        f.points.geometry.attributes.position.needsUpdate = true;
+        f.points.material.opacity = Math.max(0,f.life/1.7);
+      }
+
+      renderer.render(scene,camera);
+    }
+
+    $("fireworkBtn").addEventListener("click",() => {
+      if(scene) {
+        randomBurst();
+        setTimeout(randomBurst,280);
+        setTimeout(randomBurst,560);
+      } else {
+        toast("3D орчин ачаалж байна.");
+      }
+    });
+
+    function pointerMove(e) {
+      if(!dragging) return;
+
+      const dx = e.clientX-lastX;
+      const dy = e.clientY-lastY;
+
+      targetYaw += dx*.005;
+
+      targetPitch = Math.max(
+        -.5,
+        Math.min(.65,targetPitch+dy*.004)
+      );
+
+      lastX = e.clientX;
+      lastY = e.clientY;
+    }
+
+    function pointerUp() {
+      dragging = false;
+    }
+
+    sceneHost.addEventListener("pointerdown",e => {
+      if(e.pointerType==="mouse" && e.button!==0) return;
+
+      dragging = true;
+      lastX = e.clientX;
+      lastY = e.clientY;
+
+      sceneHost.setPointerCapture?.(e.pointerId);
+    });
+
+    sceneHost.addEventListener("pointermove",pointerMove);
+    sceneHost.addEventListener("pointerup",pointerUp);
+    sceneHost.addEventListener("pointercancel",pointerUp);
+    sceneHost.addEventListener("lostpointercapture",pointerUp);
+
+    window.addEventListener("resize",() => {
+      if(!camera || !renderer) return;
+
+      camera.aspect = innerWidth/innerHeight;
+      camera.updateProjectionMatrix();
+
+      renderer.setSize(innerWidth,innerHeight);
+
+      renderer.setPixelRatio(
+        Math.min(devicePixelRatio||1,1.7)
+      );
+    });
+
+    document.addEventListener("visibilitychange",() => {
+      if(document.hidden && musicOn) stopMusic();
+    });
+
+    initScene();
+  })();
+  </script>
+</body>
+</html>
