@@ -45,7 +45,6 @@
     .font-serif-display { font-family: 'Cormorant Garamond', Georgia, 'Times New Roman', serif; }
     .font-script { font-family: 'Great Vibes', 'Cormorant Garamond', cursive; }
 
-    /* ---- Ambient bokeh ---- */
     .bokeh-layer { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 0; }
     .bokeh {
       position: absolute; border-radius: 9999px; filter: blur(30px);
@@ -60,7 +59,6 @@
       100% { transform: translate3d(18px,-22px,0) scale(1.14); }
     }
 
-    /* ---- Snow ---- */
     .snow, .snow::before, .snow::after {
       position: fixed; inset: 0; pointer-events: none; content: ""; z-index: 1;
       background-image:
@@ -78,20 +76,18 @@
       100% { transform: translate3d(-18px,100vh,0); }
     }
 
-    /* ---- Stage ---- */
     .stage {
-      position: relative; width: 100%; height: 480px;
+      position: relative; width: 100%; height: 500px;
       display: flex; align-items: flex-end; justify-content: center;
-      padding-bottom: 52px; perspective: 1500px; z-index: 5;
+      padding-bottom: 56px; perspective: 1500px; z-index: 5;
     }
     .stage::after {
-      content: ""; position: absolute; bottom: 30px;
+      content: ""; position: absolute; bottom: 32px;
       width: min(86vw, 420px); height: 30px; border-radius: 9999px;
       background: radial-gradient(ellipse at center, rgba(14,1,4,0.82) 0%, transparent 72%);
       transition: transform 0.7s ease, opacity 0.7s ease; pointer-events: none;
     }
 
-    /* ---- Envelope ---- */
     .envelope {
       position: relative; width: min(90vw, 440px); height: 264px;
       cursor: pointer; outline: none; transform-style: preserve-3d;
@@ -101,8 +97,7 @@
 
     .env-back {
       position: absolute; inset: 0; border-radius: 14px;
-      background:
-        linear-gradient(150deg, #c0263c 0%, #85101f 58%, #5a0714 100%);
+      background: linear-gradient(150deg, #c0263c 0%, #85101f 58%, #5a0714 100%);
       border: 1px solid rgba(236,208,138,0.8);
       box-shadow:
         0 22px 42px rgba(12,1,4,0.72),
@@ -111,7 +106,6 @@
         inset 0 -1px 0 rgba(90,7,20,0.6);
       z-index: 1;
     }
-    /* satin sheen */
     .env-back::after {
       content: ""; position: absolute; inset: 0; border-radius: 14px;
       background: linear-gradient(115deg, transparent 30%, rgba(255,246,214,0.12) 48%, transparent 62%);
@@ -125,9 +119,8 @@
       box-shadow: inset 0 6px 16px rgba(0,0,0,0.5);
     }
 
-    /* ---- Letter card ---- */
     .letter {
-      position: absolute; left: 6%; width: 88%; height: 248px; bottom: 14px;
+      position: absolute; left: 6%; width: 88%; height: 252px; bottom: 14px;
       border-radius: 9px;
       background:
         radial-gradient(circle at 20% 15%, rgba(255,255,255,0.9) 0%, transparent 45%),
@@ -147,7 +140,6 @@
         box-shadow 1s ease 0.34s,
         z-index 0s linear 0.34s;
     }
-    /* double gold hairline */
     .letter::before {
       content: ""; position: absolute; inset: 8px; border-radius: 6px;
       border: 1px solid rgba(207,166,90,0.7); pointer-events: none;
@@ -156,7 +148,6 @@
       content: ""; position: absolute; inset: 13px; border-radius: 4px;
       border: 1px solid rgba(207,166,90,0.35); pointer-events: none;
     }
-    /* corner ornaments */
     .letter .corner {
       position: absolute; width: 18px; height: 18px; pointer-events: none;
       border-color: var(--gold-rich); border-style: solid; opacity: 0.8;
@@ -177,9 +168,32 @@
       text-shadow: 0 1px 0 rgba(255,255,255,0.6);
     }
     .letter-script {
-      font-family: 'Great Vibes', cursive; font-size: 17px; color: var(--gold-rich);
+      font-family: 'Great Vibes', cursive; font-size: 18px; color: var(--gold-rich);
       margin-bottom: 2px; letter-spacing: 0.01em;
     }
+    /* Map link on card */
+    .venue-link {
+      display: inline-flex; align-items: center; gap: 5px;
+      color: var(--gold-rich); text-decoration: none;
+      font-size: 11px; font-weight: 600; letter-spacing: 0.06em;
+      padding: 2px 6px; border-radius: 4px;
+      transition: background 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .venue-link:hover {
+      background: rgba(207,166,90,0.14);
+      color: var(--ink-burgundy);
+      box-shadow: 0 0 0 1px rgba(207,166,90,0.3);
+    }
+    .venue-link .pin-icon {
+      width: 11px; height: 11px; flex-shrink: 0;
+      fill: currentColor;
+    }
+    .venue-rating {
+      display: inline-flex; align-items: center; gap: 3px;
+      font-size: 9.5px; color: var(--gold-shadow); margin-left: 4px;
+    }
+    .venue-rating .star { color: var(--gold-rich); font-size: 10px; }
+
     .gold-divider { display: flex; align-items: center; gap: 9px; width: 120px; margin: 5px auto 9px; }
     .gold-divider::before, .gold-divider::after {
       content: ""; flex: 1; height: 1px;
@@ -193,7 +207,6 @@
       color: var(--gold-shadow);
     }
 
-    /* ---- Envelope front ---- */
     .env-front {
       position: absolute; inset: 0; border-radius: 14px; overflow: hidden;
       background: linear-gradient(155deg, #b11a2f 0%, #7f0e20 60%, #560714 100%);
@@ -210,7 +223,6 @@
       opacity: 0.5;
     }
 
-    /* ---- Flap ---- */
     .flap {
       position: absolute; top: 0; left: 0; right: 0; height: 67%;
       background: linear-gradient(160deg, #d0304a 0%, #96132a 62%, #6d0a1b 100%);
@@ -228,7 +240,6 @@
       opacity: 0.45;
     }
 
-    /* ---- Wax seal ---- */
     .seal {
       position: absolute; left: 50%; top: 53%; transform: translate(-50%, -50%);
       width: 66px; height: 66px; border-radius: 9999px;
@@ -249,7 +260,6 @@
       50% { box-shadow: 0 9px 20px rgba(24,1,6,0.7), 0 0 0 12px rgba(236,208,138,0); }
     }
 
-    /* ---- Open states ---- */
     .envelope.open .flap {
       transform: rotateX(180deg); z-index: 1; filter: none; pointer-events: none;
       transition: transform 0.8s cubic-bezier(0.4,0,0.2,1), filter 0.4s ease, z-index 0s linear 0.28s;
@@ -264,7 +274,7 @@
       animation: none; pointer-events: none;
     }
     .envelope.open .letter {
-      transform: translateY(-158px) rotate(-0.4deg);
+      transform: translateY(-164px) rotate(-0.4deg);
       z-index: 10;
       box-shadow:
         0 26px 48px rgba(12,1,4,0.62),
@@ -291,7 +301,6 @@
     }
     .envelope.open .open-cue { opacity: 0.75; }
 
-    /* ---- Sparkles ---- */
     .sparkle-burst { position: fixed; inset: 0; pointer-events: none; z-index: 20; overflow: hidden; }
     .sparkle {
       position: absolute; width: 8px; height: 8px; border-radius: 2px;
@@ -306,7 +315,6 @@
       100% { opacity: 0; transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) rotate(225deg) scale(1.2); }
     }
 
-    /* ---- Button ---- */
     .btn-gold {
       background: linear-gradient(135deg, var(--gold-light) 0%, var(--gold-champagne) 48%, var(--gold-rich) 100%);
       color: var(--crimson-deep);
@@ -322,27 +330,34 @@
     }
     .btn-gold:active { transform: translateY(0); }
 
+    /* Map button revealed after opening */
+    .map-btn-wrap {
+      max-height: 0; overflow: hidden; opacity: 0;
+      transition: max-height 0.5s ease, opacity 0.4s ease 0.1s, margin 0.4s ease;
+    }
+    .map-btn-wrap.show { max-height: 80px; opacity: 1; margin-top: 14px; }
+
     button:focus-visible, .envelope:focus-visible {
       outline: 3px solid var(--gold-light); outline-offset: 4px;
     }
 
-    /* ---- Responsive ---- */
     @media (max-width: 480px) {
-      .stage { height: 420px; padding-bottom: 44px; }
-      .envelope { height: 226px; }
-      .letter { height: 214px; padding: 14px 16px; }
+      .stage { height: 440px; padding-bottom: 46px; }
+      .envelope { height: 230px; }
+      .letter { height: 218px; padding: 14px 16px; }
       .letter-title { font-size: 24px; margin: 4px 0 3px; }
-      .letter-script { font-size: 15px; }
+      .letter-script { font-size: 16px; }
       .gold-divider { margin: 4px auto 7px; }
       .letter-details { font-size: 11.5px; line-height: 1.6; }
-      .envelope.open .letter { transform: translateY(-134px) rotate(-0.3deg); }
+      .envelope.open .letter { transform: translateY(-140px) rotate(-0.3deg); }
       .seal { width: 56px; height: 56px; font-size: 22px; }
+      .venue-link { font-size: 10px; }
     }
     @media (max-width: 380px) {
       .letter { padding: 11px 12px; }
       .letter-tag { font-size: 8px; }
       .letter-details { font-size: 10.5px; }
-      .letter-script { font-size: 14px; }
+      .letter-script { font-size: 15px; }
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -404,8 +419,20 @@
           <div class="gold-divider" aria-hidden="true"><span>✦</span></div>
           <div class="letter-details">
             <strong>2026 оны 12-р сарын 30</strong><br />
-            <strong>18:00 цагт</strong><br />
-            <strong>Mazzy Lounge</strong>
+            <strong>17:00 цагт</strong><br />
+            <a
+              class="venue-link"
+              href="https://www.google.com/maps/place/Mazzy+Lounge+Ulaanbaatar/@47.9142678,106.9130095,17z/data=!3m1!4b1!4m6!3m5!1s0x5d96938042b1b5d7:0x9db2ac0b163bc260!8m2!3d47.9142642!4d106.9155844!16s%2Fg%2F11fqkszgln"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Mazzy Lounge-ийн байршлыг Google Maps дээр харах"
+            >
+              <svg class="pin-icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/>
+              </svg>
+              Mazzy Lounge
+              <span class="venue-rating"><span class="star">★</span>4.0</span>
+            </a>
           </div>
           <div class="letter-closing">ХАМТДАА БАЯРЛАЦГААЯ</div>
         </article>
@@ -423,6 +450,21 @@
       </button>
     </div>
 
+    <div class="map-btn-wrap" id="mapBtnWrap">
+      <a
+        href="https://www.google.com/maps/place/Mazzy+Lounge+Ulaanbaatar/@47.9142678,106.9130095,17z/data=!3m1!4b1!4m6!3m5!1s0x5d96938042b1b5d7:0x9db2ac0b163bc260!8m2!3d47.9142642!4d106.9155844!16s%2Fg%2F11fqkszgln"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="btn-gold uppercase inline-flex items-center gap-2"
+        style="background: linear-gradient(135deg, #fffefb 0%, #f3e7cf 100%); color: var(--ink-burgundy);"
+      >
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/>
+        </svg>
+        БАЙРШИЛ ХАРАХ
+      </a>
+    </div>
+
     <footer class="mt-5 text-[11px] font-medium tracking-[0.24em] uppercase text-[#e6c47e]/85">
       CRIMSON · IVORY · GOLD &nbsp; ✧ &nbsp; HAPPY NEW YEAR 2027
     </footer>
@@ -435,6 +477,7 @@
       const openCue = document.getElementById('openCue');
       const toggleBtn = document.getElementById('toggleBtn');
       const sparkleBurst = document.getElementById('sparkleBurst');
+      const mapBtnWrap = document.getElementById('mapBtnWrap');
 
       if (!envelope || !hint || !openCue || !toggleBtn) return;
 
@@ -484,6 +527,10 @@
 
         toggleBtn.textContent = nextOpen ? 'УРИЛГА ХААХ' : 'УРИЛГА НЭЭХ';
         toggleBtn.setAttribute('aria-pressed', String(nextOpen));
+
+        if (mapBtnWrap) {
+          mapBtnWrap.classList.toggle('show', nextOpen);
+        }
 
         if (nextOpen) {
           hint.textContent = 'Танд шинэ жилийн баярын мэнд хүргэе! Mazzy Lounge-д уулзацгаая.';
